@@ -1,15 +1,15 @@
-import * as p from '@clack/prompts';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
+import * as ui from './ui.js';
 import { linkClaudeMd } from './claude-md.js';
 import { getApplicableCodemods } from './codemods/index.js';
 import { applyCodemods, findLeftovers, isSourceFile } from './codemods/apply.js';
 const SSR_MODES = ['fullstack', 'openapi'];
 const PATCH_USAGE = 'Usage: create-sveltekitten patch [--mode fullstack|openapi]';
 function fail(message) {
-    p.log.error(message, { output: process.stderr });
+    ui.log.error(message);
     process.exit(1);
 }
 function parsePatchFlags(args) {
@@ -35,7 +35,7 @@ function parsePatchFlags(args) {
 async function resolveSsrMode(flagMode) {
     if (flagMode)
         return flagMode;
-    const mode = await p.select({
+    const mode = await ui.select({
         message: 'This SSR project does not record its mode in .sveltekitten.json. Which one is it?',
         options: [
             {
@@ -50,8 +50,8 @@ async function resolveSsrMode(flagMode) {
             }
         ]
     });
-    if (p.isCancel(mode)) {
-        p.cancel('Patch cancelled.');
+    if (mode === ui.CANCELLED) {
+        ui.cancel('Patch cancelled.');
         process.exit(0);
     }
     return mode;
@@ -88,23 +88,23 @@ async function printFollowUps(applied) {
         if (codemod.leftovers) {
             const files = findLeftovers(sources, codemod.leftovers.pattern);
             if (files.length > 0) {
-                p.log.warn([`${codemod.from} → ${codemod.to}: ${codemod.leftovers.message}`, ...files.map((f) => `  ${f}`)].join('\n'));
+                ui.log.warn([`${codemod.from} → ${codemod.to}: ${codemod.leftovers.message}`, ...files.map((f) => `  ${f}`)].join('\n'));
             }
         }
         if (codemod.notes?.length)
-            p.note(codemod.notes.join('\n'), `Next steps (${codemod.from} → ${codemod.to})`);
+            ui.note(codemod.notes.join('\n'), `Next steps (${codemod.from} → ${codemod.to})`);
     }
 }
 export async function patch(latestVersion, args = []) {
     const flags = parsePatchFlags(args);
     const configPath = join(process.cwd(), '.sveltekitten.json');
     if (!existsSync(configPath)) {
-        p.log.error('No .sveltekitten.json found. This command must be run inside a project created by create-sveltekitten.');
+        ui.log.error('No .sveltekitten.json found. This command must be run inside a project created by create-sveltekitten.');
         process.exit(1);
     }
     let config = JSON.parse(await readFile(configPath, 'utf-8'));
     const { version: currentVersion, template } = config;
-    p.intro(`create-sveltekitten patch`);
+    ui.intro(`create-sveltekitten patch`);
     if (config.ssrMode === 'fastapi') {
         fail('This project\'s .sveltekitten.json has ssrMode "fastapi". That mode was renamed to "openapi". Set ssrMode to "openapi" and run patch again.');
     }
@@ -116,17 +116,17 @@ export async function patch(latestVersion, args = []) {
     if (template === 'ssr' && !config.ssrMode) {
         config = { ...config, ssrMode: await resolveSsrMode(flags.mode) };
         await writeFile(configPath, JSON.stringify(config, null, '\t') + '\n');
-        p.log.info(`Saved ssrMode "${config.ssrMode}" to .sveltekitten.json.`);
+        ui.log.info(`Saved ssrMode "${config.ssrMode}" to .sveltekitten.json.`);
     }
-    p.log.info(`Project: ${template}${config.ssrMode ? ` (${config.ssrMode})` : ''} @ ${currentVersion} → ${latestVersion}`);
+    ui.log.info(`Project: ${template}${config.ssrMode ? ` (${config.ssrMode})` : ''} @ ${currentVersion} → ${latestVersion}`);
     if (currentVersion === latestVersion) {
-        p.outro('Already up to date.');
+        ui.outro('Already up to date.');
         return;
     }
     const applicable = getApplicableCodemods(currentVersion, latestVersion);
     if (applicable.length === 0) {
-        p.log.warn(`No codemods found for ${currentVersion} → ${latestVersion}. Update .sveltekitten.json manually if needed.`);
-        p.outro('Done.');
+        ui.log.warn(`No codemods found for ${currentVersion} → ${latestVersion}. Update .sveltekitten.json manually if needed.`);
+        ui.outro('Done.');
         return;
     }
     // Preview changes. applyCodemods carries each file's content across the chained
@@ -136,32 +136,31 @@ export async function patch(latestVersion, args = []) {
         return existsSync(filePath) ? readFile(filePath, 'utf-8') : undefined;
     });
     for (const { codemod, transforms } of run.log) {
-        p.log.step(`Codemod ${codemod.from} → ${codemod.to}`);
+        ui.log.step(`Codemod ${codemod.from} → ${codemod.to}`);
         for (const { file, status, warnings } of transforms) {
             if (status === 'skipped')
-                p.log.warn(`  skip ${file} (not found)`);
+                ui.log.warn(`  skip ${file} (not found)`);
             else
-                p.log.info(`  ${status} ${file}`);
+                ui.log.info(`  ${status} ${file}`);
             for (const warning of warnings) {
-                p.log.warn(`  warning ${file} (codemod ${codemod.from} → ${codemod.to}): ${warning}`);
+                ui.log.warn(`  warning ${file} (codemod ${codemod.from} → ${codemod.to}): ${warning}`);
             }
         }
     }
     const pending = run.changes;
     if (pending.length === 0) {
-        p.log.info('No file changes needed.');
+        ui.log.info('No file changes needed.');
     }
     else {
-        const confirm = await p.confirm({
+        const confirm = await ui.confirm({
             message: `Apply ${pending.length} file change(s) and update version to ${latestVersion}?`,
             initialValue: true
         });
-        if (!confirm || p.isCancel(confirm)) {
-            p.cancel('Patch cancelled.');
+        if (confirm !== true) {
+            ui.cancel('Patch cancelled.');
             return;
         }
-        const spinner = p.spinner();
-        spinner.start('Applying changes...');
+        const spinner = ui.spinner('Applying changes...');
         for (const { file, content, isNew, delete: remove } of pending) {
             const dest = join(process.cwd(), file);
             if (remove) {
@@ -178,7 +177,7 @@ export async function patch(latestVersion, args = []) {
     const updated = { ...config, version: latestVersion };
     await writeFile(configPath, JSON.stringify(updated, null, '\t') + '\n');
     if (await linkClaudeMd(process.cwd()))
-        p.log.info('Linked CLAUDE.md → AGENTS.md.');
+        ui.log.info('Linked CLAUDE.md → AGENTS.md.');
     await printFollowUps(applicable);
-    p.outro(`Patched to ${latestVersion}. Commit .sveltekitten.json and changed files.`);
+    ui.outro(`Patched to ${latestVersion}. Commit .sveltekitten.json and changed files.`);
 }

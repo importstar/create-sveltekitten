@@ -1,6 +1,6 @@
 {
 	"name": "create-sveltekitten",
-	"version": "2.4.0",
+	"version": "2.5.0",
 	"type": "module",
 	"description": "Create a new SvelteKitten project (SSR or SPA)",
 	"bin": {
@@ -11,22 +11,21 @@
 		"templates"
 	],
 	"scripts": {
-		"build": "tsc",
-		"dev": "tsx src/index.ts",
-		"test": "tsc && vitest run",
+		"build": "tsc && tsc -p src/ui && vite build",
+		"dev": "pnpm --silent build && node dist/index.js",
+		"test": "pnpm build && vitest run",
 		"prepublishOnly": "pnpm build && node scripts/sync-template-gitignore.mjs"
 	},
 	"packageManager": "pnpm@12.10.1",
 	"engines": {
 		"node": ">=20.12.0"
 	},
-	"dependencies": {
-		"@clack/prompts": "^1.8.1"
-	},
 	"devDependencies": {
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@types/node": "^22.0.0",
-		"tsx": "^4.23.15",
+		"svelte": "5.61.0",
 		"typescript": "^7.0.2",
+		"vite": "^8.4.3",
 		"vitest": "^5.0.5"
 	}
 }

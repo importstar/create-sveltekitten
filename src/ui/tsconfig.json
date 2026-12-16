@@ -1,0 +1,14 @@
+{
+	// Type-checks the UI; Vite builds it. svelte-check has no support for TypeScript 7.0, so the
+	// .svelte files are checked by the Svelte compiler only: keep logic in the .ts files.
+	"extends": "../../tsconfig.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"lib": ["ES2023"],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"rootDir": ".."
+	},
+	"include": ["."],
+	"exclude": []
+}
