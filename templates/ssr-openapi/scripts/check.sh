@@ -4,6 +4,8 @@
 # .sveltekitten.json (pnpm if unset). The OpenAPI step calls openapi-typescript directly.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+# bash does not look here by itself, only `bun run` and `pnpm run` do.
+export PATH="$PWD/node_modules/.bin:$PATH"
 
 step() {
 	local name=$1

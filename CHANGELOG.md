@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.1
+
+**Fix: `bash scripts/check.sh` works in SSR OpenAPI projects.** Since 2.3.0 it stopped at the `openapi:generate` step with `openapi-typescript: command not found`. The script now puts `node_modules/.bin` on `PATH`. The step compares the types with the committed `src/libs/api-specs/openapi.json`; it needs no running backend.
+
+```bash
+bunx github:importstar/create-sveltekitten patch
+```
+
 ## 2.5.0
 
 **The CLI's prompts are Svelte components.** They run on a custom renderer for the terminal instead of `@clack/prompts`. Flags, questions and generated projects are unchanged. The package no longer has any dependencies to install: Svelte is bundled into `dist/ui.js`.
