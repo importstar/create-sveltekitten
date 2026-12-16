@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.0
+
+**The CLI's prompts are Svelte components.** They run on a custom renderer for the terminal instead of `@clack/prompts`. Flags, questions and generated projects are unchanged. The package no longer has any dependencies to install: Svelte is bundled into `dist/ui.js`.
+
+No template file changed, so a project on 2.4.0 has nothing to patch: `patch` reports that there is no codemod for 2.4.0 → 2.5.0 and leaves the project as it is.
+
 ## 2.4.0
 
 **One instructions file per project.** `agent-role.md` is gone. Its contents now live in `AGENTS.md`, together with the skills and Svelte MCP notes that file already carried. `CLAUDE.md` is a symlink to `AGENTS.md`, so Claude Code and tools that read `AGENTS.md` see the same text. Edit `AGENTS.md`.

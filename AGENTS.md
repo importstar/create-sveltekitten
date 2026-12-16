@@ -5,9 +5,9 @@ This is a CLI scaffolding tool (`pnpx create-sveltekitten`). It generates Svelte
 ## Commands
 
 ```bash
-pnpm build    # compile src/ → dist/ (tsc) — always run after editing src/
-pnpm dev      # run CLI directly via tsx (for local testing)
-pnpm test     # tsc, then vitest over test/ (runs the built dist/)
+pnpm build    # src/ → dist/ (tsc), src/ui/ → dist/ui.js (Vite) — always run after editing src/
+pnpm dev      # build, then run the CLI (for local testing)
+pnpm test     # build, then vitest over test/ (runs the built dist/)
 ```
 
 Run the CLI locally:
@@ -31,15 +31,30 @@ src/
     index.ts        — codemod registry + types
     apply.ts        — applyCodemods(): the pure engine patch.ts and the tests share
     helpers.ts      — replaceFile / createFile / deleteFile / replaceText / replaceTexts transform helpers
+  ui.d.ts           — the terminal UI's API, as index.ts and patch.ts import it (`./ui.js`)
+  ui/               — the terminal UI: Svelte components on a custom renderer (see Terminal UI)
 templates/
   ssr/              — SSR files shared by both modes (UI, login form, items UI, e2e/login + items tests)
   ssr-fullstack/    — overlay for ssrMode fullstack: Drizzle/SQLite, session auth, items service, package.json + lockfile
   ssr-openapi/      — overlay for ssrMode openapi (BFF): proxy, API client + spec, JWT cookies, package.json + lockfile
   spa/              — SPA template
 dist/               — compiled output (committed, enables pnpx github: usage)
+vite.config.ts     — bundles src/ui/ into dist/ui.js
 scripts/make-codemod-fixture.mjs — writes codemod fixture inputs from git history
 test/               — vitest: CLI, codemod fixtures (test/fixtures/codemods/<to>/<variant>/)
 ```
+
+## Terminal UI
+
+Prompts, notes, log lines and the spinner are Svelte components (`src/ui/components/`) drawn by a [custom renderer](https://svelte.dev/docs/svelte/custom-renderers), an experimental Svelte API:
+
+- `renderer.ts` keeps the node tree, `paint.ts` turns it into lines of text, `terminal.ts` mounts a component, redraws it after every change and sends it `key` and `cancel` events. `index.ts` exports the functions declared in `src/ui.d.ts`.
+- Markup has two drawing elements: `<row mark color rail>` is a line, `<span color dim inverse strikethrough>` styles text in it. Other elements (`<prompt onkey oncancel>`) only group and listen. Svelte collapses whitespace in markup, so write spaces that matter as `{'  '}`.
+- `svelte` is pinned to an exact version because this API may change in a minor release. After updating it, run the tests and look at the prompts in a terminal.
+- Custom renderers have no `bind:` on elements, transitions or `<svelte:window>`.
+- `vite.config.ts` bundles the UI and the Svelte runtime into `dist/ui.js`. `svelte`, `vite` and the plugin are therefore devDependencies; the published CLI has no dependencies. The bundle must be a client build with the `svelte-custom-renderer` resolve condition: a `build.ssr` build compiles the components for the server and prints nothing.
+- `tsc -p src/ui` checks the `.ts` files. `.svelte` files are only checked by the Svelte compiler (a warning fails the build), because `svelte-check` does not support TypeScript 7.0. Keep logic in `.ts`.
+- Errors go to stderr. When stdout is not a terminal, only the first and last state of a prompt are written, without escape codes. stdin that ends cancels the prompt.
 
 ## Template version system
 
@@ -111,10 +126,10 @@ No version bump needed unless the change affects `patch` behavior.
 ## Testing
 
 ```bash
-pnpm test   # tsc && vitest run; CI runs the same after checking dist/
+pnpm test   # pnpm build && vitest run; CI runs the same after checking dist/
 ```
 
-Tests run the built `dist/`, the code users run. CI (`.github/workflows/ci.yml`) runs `pnpm build`, fails when `git diff --exit-code dist` shows a change (src edited without rebuilding and committing `dist/`), then `pnpm test`. A second job scaffolds every variant (SSR full-stack, SSR OpenAPI, SPA) with the CLI flags and runs `pnpm install --frozen-lockfile`, `bash scripts/check.sh` (the template's own lint, check and unit tests, plus OpenAPI drift in openapi mode) and `pnpm build` in it, so a template change that breaks `pnpm lint` or `pnpm check` on a fresh project fails CI. Locally, `bash scripts/check.sh` and `pnpm test:e2e` in a fresh scaffold of the mode you changed cover the template itself.
+Tests run the built `dist/`, the code users run (`test/ui.test.ts` imports the line editor and text width from `src/ui/`). `test/prompts.test.ts` answers the prompts through a pipe; after changing how something is drawn, also look at it in a real terminal. CI (`.github/workflows/ci.yml`) runs `pnpm build`, fails when `git diff --exit-code dist` shows a change (src edited without rebuilding and committing `dist/`), then `pnpm test`. A second job scaffolds every variant (SSR full-stack, SSR OpenAPI, SPA) with the CLI flags and runs `pnpm install --frozen-lockfile`, `bash scripts/check.sh` (the template's own lint, check and unit tests, plus OpenAPI drift in openapi mode) and `pnpm build` in it, so a template change that breaks `pnpm lint` or `pnpm check` on a fresh project fails CI. Locally, `bash scripts/check.sh` and `pnpm test:e2e` in a fresh scaffold of the mode you changed cover the template itself.
 
 **Fixture test for a new codemod** (required: the suite fails for any codemod from 0.3.0 on without a fixture):
 

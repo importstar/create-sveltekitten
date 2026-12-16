@@ -1,17 +1,15 @@
 #!/usr/bin/env node
-import * as p from '@clack/prompts';
 import { cp, mkdir, readFile, writeFile, readdir, rename, unlink } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { parseArgs, styleText } from 'node:util';
+import { parseArgs } from 'node:util';
 import { linkClaudeMd } from './claude-md.js';
 import { patch } from './patch.js';
+import * as ui from './ui.js';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_DIR = join(__dirname, '../templates');
-// @clack/prompts 1.x no longer dims note() body text by default; this restores the 0.x look.
-const dimNote = { format: (line) => styleText('dim', line) };
 async function getVersion() {
     const pkg = JSON.parse(await readFile(join(__dirname, '../package.json'), 'utf-8'));
     return pkg.version;
@@ -87,7 +85,7 @@ const PACKAGE_MANAGERS = ['bun', 'pnpm'];
 const SCAFFOLD_USAGE = 'Usage: create-sveltekitten [--name <name>] [--template ssr|spa] [--mode fullstack|openapi] [--pm bun|pnpm] [--backend-url <url>] [--yes]';
 const DEFAULT_BACKEND_URL = 'http://localhost:9000';
 function fail(message) {
-    p.log.error(message, { output: process.stderr });
+    ui.log.error(message);
     process.exit(1);
 }
 function oneOf(flag, value, allowed) {
@@ -156,7 +154,7 @@ async function resolvePackageManager(flag, yes) {
         return detected;
     if (yes)
         return 'bun';
-    const answer = await p.select({
+    const answer = await ui.select({
         message: 'Package manager',
         initialValue: 'bun',
         options: [
@@ -164,8 +162,8 @@ async function resolvePackageManager(flag, yes) {
             { value: 'pnpm', label: 'pnpm' }
         ]
     });
-    if (p.isCancel(answer)) {
-        p.cancel('Cancelled.');
+    if (answer === ui.CANCELLED) {
+        ui.cancel('Cancelled.');
         process.exit(0);
     }
     return answer;
@@ -229,23 +227,23 @@ async function recordPackageManager(targetDir, pm) {
 }
 async function main(flags) {
     const version = await getVersion();
-    p.intro(`create-sveltekitten v${version}`);
+    ui.intro(`create-sveltekitten v${version}`);
     let projectName = flags.name;
     if (projectName === undefined) {
-        const answer = await p.text({
+        const answer = await ui.text({
             message: 'Project name',
             placeholder: 'my-app',
-            validate: (v) => (v?.trim() ? undefined : 'Required')
+            validate: (v) => (v.trim() ? undefined : 'Required')
         });
-        if (p.isCancel(answer)) {
-            p.cancel('Cancelled.');
+        if (answer === ui.CANCELLED) {
+            ui.cancel('Cancelled.');
             process.exit(0);
         }
         projectName = answer;
     }
     let template = flags.template;
     if (template === undefined) {
-        const answer = await p.select({
+        const answer = await ui.select({
             message: 'Template',
             options: [
                 {
@@ -260,8 +258,8 @@ async function main(flags) {
                 }
             ]
         });
-        if (p.isCancel(answer)) {
-            p.cancel('Cancelled.');
+        if (answer === ui.CANCELLED) {
+            ui.cancel('Cancelled.');
             process.exit(0);
         }
         template = answer;
@@ -274,7 +272,7 @@ async function main(flags) {
     if (template === 'ssr') {
         ssrMode = flags.mode;
         if (ssrMode === undefined) {
-            const mode = await p.select({
+            const mode = await ui.select({
                 message: 'Backend architecture for SSR',
                 options: [
                     {
@@ -289,33 +287,33 @@ async function main(flags) {
                     }
                 ]
             });
-            if (p.isCancel(mode)) {
-                p.cancel('Cancelled.');
+            if (mode === ui.CANCELLED) {
+                ui.cancel('Cancelled.');
                 process.exit(0);
             }
             ssrMode = mode;
         }
         if (ssrMode === 'openapi' && flags.backendUrl === undefined && !flags.yes) {
-            const url = await p.text({
+            const url = await ui.text({
                 message: 'BACKEND_API_URL (API base URL)',
                 placeholder: DEFAULT_BACKEND_URL,
                 initialValue: DEFAULT_BACKEND_URL
             });
-            if (p.isCancel(url)) {
-                p.cancel('Cancelled.');
+            if (url === ui.CANCELLED) {
+                ui.cancel('Cancelled.');
                 process.exit(0);
             }
             backendUrl = url;
         }
     }
     else if (flags.backendUrl === undefined && !flags.yes) {
-        const url = await p.text({
+        const url = await ui.text({
             message: 'PUBLIC_API_URL (backend base URL)',
             placeholder: DEFAULT_BACKEND_URL,
             initialValue: DEFAULT_BACKEND_URL
         });
-        if (p.isCancel(url)) {
-            p.cancel('Cancelled.');
+        if (url === ui.CANCELLED) {
+            ui.cancel('Cancelled.');
             process.exit(0);
         }
         backendUrl = url;
@@ -324,17 +322,16 @@ async function main(flags) {
     if (existsSync(targetDir)) {
         if (flags.yes)
             fail(`Directory "${projectName}" already exists. --yes never overwrites; choose another --name.`);
-        const overwrite = await p.confirm({
+        const overwrite = await ui.confirm({
             message: `Directory "${projectName}" already exists. Overwrite?`,
             initialValue: false
         });
-        if (!overwrite || p.isCancel(overwrite)) {
-            p.cancel('Cancelled.');
+        if (overwrite !== true) {
+            ui.cancel('Cancelled.');
             process.exit(0);
         }
     }
-    const spinner = p.spinner();
-    spinner.start('Scaffolding project...');
+    const spinner = ui.spinner('Scaffolding project...');
     try {
         await mkdir(targetDir, { recursive: true });
         // SSR is the shared templates/ssr plus the chosen mode's overlay, templates/ssr-<mode>,
@@ -372,38 +369,38 @@ async function main(flags) {
         spinner.stop('Project scaffolded!');
     }
     catch (err) {
-        spinner.stop('Failed.');
-        p.log.error(String(err));
+        spinner.error('Failed.');
+        ui.log.error(String(err));
         process.exit(1);
     }
     const pm = packageManager;
     if (template === 'ssr' && ssrMode === 'fullstack') {
-        p.note([
+        ui.note([
             `cd ${projectName}`,
             `${pm} install`,
             `${pm} user:create admin`,
             `${pm} dev`
-        ].join('\n'), 'Next steps', dimNote);
-        p.note([
+        ].join('\n'), 'Next steps');
+        ui.note([
             'Manage database schema & data:',
             `  ${pm} db:push    # push schema changes to sqlite.db`,
             `  ${pm} db:studio  # open Drizzle Studio in browser`,
             `  ${pm} db:generate # generate SQL migrations`
-        ].join('\n'), 'Database', dimNote);
+        ].join('\n'), 'Database');
     }
     else {
-        p.note([`cd ${projectName}`, `${pm} install`, `${pm} dev`].join('\n'), 'Next steps', dimNote);
+        ui.note([`cd ${projectName}`, `${pm} install`, `${pm} dev`].join('\n'), 'Next steps');
     }
     if (template === 'ssr' && ssrMode === 'openapi') {
-        p.note([
+        ui.note([
             'Fetch latest spec and regenerate types:',
             `  ${pm} openapi:update`,
             '',
             'Or regenerate from committed spec only:',
             `  ${pm} openapi:generate`
-        ].join('\n'), 'API types', dimNote);
+        ].join('\n'), 'API types');
     }
-    p.outro('Happy coding!');
+    ui.outro('Happy coding!');
 }
 const command = process.argv[2];
 if (command === 'patch') {
