@@ -12,11 +12,11 @@
 	],
 	"scripts": {
 		"build": "tsc && tsc -p src/ui && vite build",
-		"dev": "pnpm --silent build && node dist/index.js",
-		"test": "pnpm build && vitest run",
-		"prepublishOnly": "pnpm build && node scripts/sync-template-gitignore.mjs"
+		"dev": "bun run --silent build && node dist/index.js",
+		"test": "bun run build && vitest run",
+		"prepublishOnly": "bun run build && node scripts/sync-template-gitignore.mjs"
 	},
-	"packageManager": "pnpm@12.10.1",
+	"packageManager": "bun@1.4.4",
 	"engines": {
 		"node": ">=20.12.0"
 	},

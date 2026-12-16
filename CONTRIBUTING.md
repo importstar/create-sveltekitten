@@ -88,7 +88,7 @@ This updates `package.json`. The scaffold and the `patch` command both read this
 ### 4. Build and publish
 
 ```bash
-pnpm build
+bun run build
 npm publish
 ```
 
@@ -96,7 +96,7 @@ npm publish
 
 ```bash
 # 1. Build
-pnpm build
+bun run build
 
 # 2. Create a fake project with the old version
 mkdir /tmp/test-project

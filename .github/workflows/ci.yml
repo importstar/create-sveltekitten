@@ -10,20 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Version comes from "packageManager" in package.json.
-      - uses: pnpm/action-setup@v6
+      # Keep in step with "packageManager" in package.json. dist/ui.js embeds paths from
+      # node_modules, so the same bun and the same bun.lock must build it everywhere.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      # The tests run the CLI with Node, the runtime of `npx` users.
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - name: dist/ matches src/ (run pnpm build and commit dist/)
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: dist/ matches src/ (run bun run build and commit dist/)
         run: git diff --exit-code dist && test -z "$(git ls-files --others --exclude-standard dist)"
-      - run: pnpm test
+      - run: bun run test
 
   # A fresh project of every template and mode, with bun and with pnpm, must install from
-  # its own lockfile, pass its own scripts/check.sh and build. The CLI job above stays on pnpm.
+  # its own lockfile, pass its own scripts/check.sh and build.
   # pnpm cells pass --pm pnpm: `node --yes` has no pnpm user agent, so it would pick bun.
   scaffold:
     runs-on: ubuntu-latest
@@ -51,18 +54,19 @@ jobs:
             pm: bun
     steps:
       - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      # The generated project's own package manager; the version is the one its lockfile was made with.
       - uses: pnpm/action-setup@v6
+        if: matrix.pm == 'pnpm'
+        with:
+          version: 12.10.1
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: pnpm
-          cache-dependency-path: |
-            pnpm-lock.yaml
-            templates/${{ matrix.variant }}/pnpm-lock.yaml
-      - uses: oven-sh/setup-bun@v2
-        if: matrix.pm == 'bun'
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - run: bun install --frozen-lockfile
+      - run: bun run build
       - name: Scaffold ${{ matrix.variant }} (${{ matrix.pm }})
         working-directory: ${{ runner.temp }}
         run: node "$GITHUB_WORKSPACE/dist/index.js" --name app ${{ matrix.flags }} --pm ${{ matrix.pm }} --yes

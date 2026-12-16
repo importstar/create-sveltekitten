@@ -1,14 +1,14 @@
 import { stripVTControlCharacters } from "node:util";
 import { emitKeypressEvents } from "node:readline";
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/flags/index.js
+// node_modules/svelte/src/internal/flags/index.js
 /** True if custom renderers are used */
 var custom_renderers_flag = false;
 function enable_custom_renderers_flag() {
 	custom_renderers_flag = true;
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/flags/custom-renderer.js
+// node_modules/svelte/src/internal/flags/custom-renderer.js
 enable_custom_renderers_flag();
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/custom-renderer/index.js
+// node_modules/svelte/src/internal/client/custom-renderer/index.js
 /** @import { Renderer, RendererNodes } from "./types.js" */
 /**
 * Creates a custom renderer.
@@ -125,14 +125,14 @@ function dispatch(node, type, event) {
 		dispatch(child, type, event);
 	}
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/disclose-version.js
+// node_modules/svelte/src/internal/disclose-version.js
 if (typeof window !== "undefined") ((globalThis.__svelte ??= {}).v ??= /* @__PURE__ */ new Set()).add("5");
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/constants.js
+// node_modules/svelte/src/constants.js
 var HYDRATION_ERROR = {};
 var UNINITIALIZED = Symbol("uninitialized");
 var NAMESPACE_SVG = "http://www.w3.org/2000/svg";
 var NAMESPACE_MATHML = "http://www.w3.org/1998/Math/MathML";
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/shared/utils.js
+// node_modules/svelte/src/internal/shared/utils.js
 var is_array = Array.isArray;
 var index_of = Array.prototype.indexOf;
 var includes = Array.prototype.includes;
@@ -255,7 +255,7 @@ function hydration_mismatch(location) {
 function svelte_boundary_reset_noop() {
 	console.warn(`https://svelte.dev/e/svelte_boundary_reset_noop`);
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/hydration.js
+// node_modules/svelte/src/internal/client/dom/hydration.js
 /** @import { TemplateNode } from '#client' */
 /**
 * Use this variable to guard everything related to hydration code so it can be treeshaken out
@@ -333,7 +333,7 @@ function read_hydration_instruction(node) {
 	}
 	return get_node_value(node) ?? "";
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/reactivity/equality.js
+// node_modules/svelte/src/internal/client/reactivity/equality.js
 /** @import { Equals } from '#client' */
 /** @type {Equals} */
 function equals(value) {
@@ -351,7 +351,7 @@ function safe_not_equal(a, b) {
 function safe_equals(value) {
 	return !safe_not_equal(value, this.v);
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/errors.js
+// node_modules/svelte/src/internal/client/errors.js
 /**
 * `%operation%` is not supported when rendering with a custom renderer
 * @param {string} operation
@@ -459,7 +459,7 @@ function state_unsafe_mutation() {
 function svelte_boundary_reset_onerror() {
 	throw new Error(`https://svelte.dev/e/svelte_boundary_reset_onerror`);
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/task.js
+// node_modules/svelte/src/internal/client/dom/task.js
 /** @type {Array<() => void>} */
 var micro_tasks = [];
 function run_micro_tasks() {
@@ -485,7 +485,7 @@ function queue_micro_task(fn) {
 function flush_tasks() {
 	while (micro_tasks.length > 0) run_micro_tasks();
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/reactivity/status.js
+// node_modules/svelte/src/internal/client/reactivity/status.js
 /** @import { Derived, Signal } from '#client' */
 var STATUS_MASK = ~(DIRTY | MAYBE_DIRTY | CLEAN);
 /**
@@ -503,7 +503,7 @@ function update_derived_status(derived) {
 	if ((derived.f & 512) !== 0 || derived.edges === null) set_signal_status(derived, CLEAN);
 	else set_signal_status(derived, MAYBE_DIRTY);
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/context.js
+// node_modules/svelte/src/internal/client/context.js
 /** @import { ComponentContext, DevStackEntry, Effect } from '#client' */
 /** @type {ComponentContext | null} */
 var component_context = null;
@@ -558,7 +558,7 @@ function mark_as_component(component = {}) {
 function is_runes() {
 	return true;
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/custom-renderer/state.js
+// node_modules/svelte/src/internal/client/custom-renderer/state.js
 /** @import { Renderer } from './types.js'; */
 /**
 * @type {Renderer<any> | null}
@@ -600,7 +600,7 @@ function pop_renderer(previous) {
 	depth -= 1;
 	current_renderer = previous;
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/reactivity/async.js
+// node_modules/svelte/src/internal/client/reactivity/async.js
 /** @import { Effect, Source, Value } from '#client' */
 /** @import { Batch } from './batch.js' */
 /**
@@ -774,7 +774,7 @@ function unfreeze_derived_effects(derived) {
 	if (derived.effects === null) return;
 	for (const e of derived.effects) if (e.teardown && e.fn !== null) update_effect(e);
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/reactivity/batch.js
+// node_modules/svelte/src/internal/client/reactivity/batch.js
 /** @import { Fork } from 'svelte' */
 /** @import { BatchRecord, BatchValue, Derived, DerivedRecord, Effect, Reaction, Source, Value } from '#client' */
 /** @import { Boundary } from '../dom/blocks/boundary.js' */
@@ -1899,7 +1899,7 @@ function reset_branch(effect, min_version) {
 		e = e.next;
 	}
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/reactivity/sources.js
+// node_modules/svelte/src/internal/client/reactivity/sources.js
 /** @import { Derived, Effect, Source, Value } from '#client' */
 /** @type {Set<Effect>} */
 var eager_effects = /* @__PURE__ */ new Set();
@@ -2238,7 +2238,7 @@ function proxy(value) {
 		}
 	});
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/operations.js
+// node_modules/svelte/src/internal/client/dom/operations.js
 /** @import { Effect, TemplateNode } from '#client' */
 /** @import { Renderer } from '../custom-renderer/types.js' */
 /** @type {() => Node | null} */
@@ -2645,7 +2645,7 @@ function remove_event_listener(target, type, handler, options) {
 	}
 	target.removeEventListener(type, handler, options);
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/error-handling.js
+// node_modules/svelte/src/internal/client/error-handling.js
 /** @import { Effect } from '#client' */
 /** @import { Boundary } from './dom/blocks/boundary.js' */
 /**
@@ -2678,7 +2678,7 @@ function invoke_error_boundary(error, effect) {
 	}
 	throw error;
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/reactivity/effects.js
+// node_modules/svelte/src/internal/client/reactivity/effects.js
 /** @import { ComponentContext, ComponentContextLegacy, Derived, Effect, TemplateNode, TransitionManager } from '#client' */
 /** @import { Blocker } from './async.js' */
 /**
@@ -3082,13 +3082,13 @@ function move_effect(effect, fragment) {
 		if (custom_renderers_flag) pop_renderer(previous_renderer);
 	}
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/legacy.js
+// node_modules/svelte/src/internal/client/legacy.js
 /**
 * @type {Set<Value> | null}
 * @deprecated
 */
 var captured_signals = null;
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/elements/bindings/shared.js
+// node_modules/svelte/src/internal/client/dom/elements/bindings/shared.js
 /**
 * @template T
 * @param {() => T} fn
@@ -3105,7 +3105,7 @@ function without_reactive_context(fn) {
 		set_active_effect(previous_effect);
 	}
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/runtime.js
+// node_modules/svelte/src/internal/client/runtime.js
 /** @import { BatchRecord, BatchValue, Derived, DerivedRecord, Effect, Reaction, Source, Value } from '#client' */
 var is_destroying_effect = false;
 /** The write version when the running teardown started — later writes happened in it, and aren't reverted */
@@ -4105,7 +4105,7 @@ var PASSIVE_EVENTS = ["touchstart", "touchmove"];
 function is_passive_event(name) {
 	return PASSIVE_EVENTS.includes(name);
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/elements/events.js
+// node_modules/svelte/src/internal/client/dom/elements/events.js
 /**
 * Used on elements, as a map of event type -> event handler,
 * and on events themselves to track which element handled an event
@@ -4302,7 +4302,7 @@ function handle_event_propagation(event) {
 	}
 }
 globalThis?.window?.trustedTypes;
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/template.js
+// node_modules/svelte/src/internal/client/dom/template.js
 /** @import { Effect, EffectNodes, TemplateNode } from '#client' */
 /** @import { TemplateStructure } from './types' */
 var TEMPLATE_TAG = IS_XHTML ? "template" : "TEMPLATE";
@@ -4407,7 +4407,7 @@ function append(anchor, dom) {
 	if (anchor === null) return;
 	insert_before(anchor, dom);
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/blocks/boundary.js
+// node_modules/svelte/src/internal/client/dom/blocks/boundary.js
 /** @import { Effect, Source, TemplateNode, } from '#client' */
 /**
 * @typedef {{
@@ -4835,7 +4835,7 @@ function unmount(component, options) {
 	}
 	return Promise.resolve();
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/blocks/branches.js
+// node_modules/svelte/src/internal/client/dom/blocks/branches.js
 /** @import { Effect, TemplateNode } from '#client' */
 /** @import { Renderer } from '../../custom-renderer/types.js' */
 /** @import { Batch } from '../../reactivity/batch.js' */
@@ -4997,7 +4997,7 @@ var BranchManager = class {
 		}
 	}
 };
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/custom-renderer/containers.js
+// node_modules/svelte/src/internal/client/custom-renderer/containers.js
 /** @import { TemplateNode } from '#client' */
 /** @import { Renderer } from './types.js' */
 /**
@@ -5137,7 +5137,7 @@ function compare(a, b) {
 	for (var node = /* @__PURE__ */ get_next_sibling(a[i]); node !== null; node = /* @__PURE__ */ get_next_sibling(node)) if (node === b[i]) return -1;
 	return 1;
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/custom-renderer/cross.js
+// node_modules/svelte/src/internal/client/custom-renderer/cross.js
 /** @import { TemplateNode } from '#client' */
 /** @import { Renderer, RendererConnection } from './types.js' */
 /**
@@ -5237,7 +5237,7 @@ function cross(renderer, anchor, render) {
 	}
 	return result;
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/blocks/snippet.js
+// node_modules/svelte/src/internal/client/dom/blocks/snippet.js
 /** @import { Renderer } from '../../custom-renderer/types.js' */
 /** @import { Snippet } from 'svelte' */
 /** @import { TemplateNode } from '#client' */
@@ -5286,7 +5286,7 @@ function validate_snippet_renderer(fn) {
 	if (fn != null && !has_own_property.call(fn, "__renderer")) snippet_renderer_mismatch();
 	return fn;
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/blocks/if.js
+// node_modules/svelte/src/internal/client/dom/blocks/if.js
 /** @import { TemplateNode } from '#client' */
 /**
 * @param {TemplateNode} node
@@ -5302,7 +5302,6 @@ function if_block(node, fn, elseif = false) {
 		hydrate_next();
 	}
 	var branches = new BranchManager(node);
-	var flags = elseif ? EFFECT_TRANSPARENT : 0;
 	/**
 	* @param {number | false} key
 	* @param {null | ((anchor: Node) => void)} fn
@@ -5329,9 +5328,9 @@ function if_block(node, fn, elseif = false) {
 			update_branch(key, fn);
 		});
 		if (!has_branch) update_branch(-1, null);
-	}, flags);
+	}, elseif ? EFFECT_TRANSPARENT : 0);
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/blocks/each.js
+// node_modules/svelte/src/internal/client/dom/blocks/each.js
 /** @import { EachItem, EachOutroGroup, EachState, Effect, EffectNodes, MaybeSource, TemplateNode } from '#client' */
 /** @import { Batch } from '../../reactivity/batch.js'; */
 /**
@@ -5834,7 +5833,7 @@ function link(state, prev, next) {
 	if (next === null) state.effect.last = prev;
 	else next.prev = prev;
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/dom/elements/attributes.js
+// node_modules/svelte/src/internal/client/dom/elements/attributes.js
 /** @import { Effect } from '#client' */
 /** @import { Blocker } from '../../reactivity/async.js' */
 var IS_CUSTOM_ELEMENT = Symbol("is custom element");
@@ -5893,7 +5892,7 @@ function get_setters(element) {
 	}
 	return setters;
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/reactivity/store.js
+// node_modules/svelte/src/internal/client/reactivity/store.js
 /**
 * Whether or not the prop currently being read is a store binding, as in
 * `<Child bind:x={$y} />`. If it is, we treat the prop as mutable even in
@@ -5917,7 +5916,7 @@ function capture_store_binding(fn) {
 		is_store_binding = previous_is_store_binding;
 	}
 }
-// node_modules/.pnpm/svelte@5.61.0/node_modules/svelte/src/internal/client/reactivity/props.js
+// node_modules/svelte/src/internal/client/reactivity/props.js
 /** @import { Derived, Effect, Source } from './types.js' */
 /**
 * This function is responsible for synchronizing a possibly bound prop with the inner component state.
