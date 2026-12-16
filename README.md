@@ -5,7 +5,7 @@ Scaffold a SvelteKit project with opinionated defaults for SSR or SPA.
 ## Usage
 
 ```bash
-pnpx github:importstar/create-sveltekitten
+bunx github:importstar/create-sveltekitten
 ```
 
 The CLI will prompt for:
@@ -19,8 +19,8 @@ Then run:
 
 ```bash
 cd <project-name>
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 ### Non-interactive
@@ -37,7 +37,7 @@ Pass any of these flags to skip its prompt; the CLI asks only for what is missin
 | `--yes` | never prompt: `--name`, `--template` and (for SSR) `--mode` are required, and an existing folder is an error instead of an overwrite |
 
 ```bash
-pnpx github:importstar/create-sveltekitten --name my-app --template ssr --mode openapi --backend-url http://localhost:9000 --yes
+bunx github:importstar/create-sveltekitten --name my-app --template ssr --mode openapi --backend-url http://localhost:9000 --yes
 ```
 
 Invalid or missing values exit with code 1 and say what is allowed.
@@ -75,19 +75,19 @@ Optional in both SSR modes: `LOG_LEVEL` (default `debug` in dev, `info` otherwis
 **Full-stack: create the first user.** Users live in the local SQLite database and `/login` never creates them. Create each account from the project folder. The script prompts for the password without echoing it:
 
 ```bash
-pnpm user:create admin
+bun run user:create admin
 ```
 
-In CI, pipe the password instead: `printf '%s\n' "$PASSWORD" | pnpm user:create admin`. The command exits 1 if the username already exists.
+In CI, pipe the password instead: `printf '%s\n' "$PASSWORD" | bun run user:create admin`. The command exits 1 if the username already exists.
 
-**OpenAPI BFF: after backend changes**, regenerate the OpenAPI types (they are also generated on `pnpm install`):
+**OpenAPI BFF: after backend changes**, regenerate the OpenAPI types (they are also generated on `bun install`):
 
 ```bash
-pnpm openapi:update    # fetch the spec from the backend, then regenerate
-pnpm openapi:generate  # regenerate from the committed src/libs/api-specs/openapi.json
+bun run openapi:update    # fetch the spec from the backend, then regenerate
+bun run openapi:generate  # regenerate from the committed src/libs/api-specs/openapi.json
 ```
 
-The items example calls `/v1/items` on the API; the committed spec includes those endpoints, and `e2e/mock-api.js` serves them for `pnpm test:e2e`. Replace both with your backend's. Login stays `POST /v1/auth/login` with `strategy: 'jwt'`.
+The items example calls `/v1/items` on the API; the committed spec includes those endpoints, and `e2e/mock-api.js` serves them for `bun run test:e2e`. Replace both with your backend's. Login stays `POST /v1/auth/login` with `strategy: 'jwt'`.
 
 **Projects created before 1.0.0** have both modes' files. See the 1.0.0 entry in `CHANGELOG.md` for what you can delete.
 
@@ -114,7 +114,7 @@ PUBLIC_API_URL=http://localhost:9000
 **After backend changes** — regenerate OpenAPI types:
 
 ```bash
-pnpm openapi
+bun run openapi
 ```
 
 ---
@@ -149,10 +149,10 @@ Every domain feature lives in `src/lib/features/<name>/`, structured so it stays
 
 | Script | Description |
 | --- | --- |
-| `pnpm dev` | Dev server on `0.0.0.0` |
-| `pnpm build` | Production build |
-| `pnpm check` | Type-check with `svelte-check` |
-| `pnpm lint` | Prettier + ESLint |
-| `pnpm format` | Auto-format |
-| `pnpm test:unit` | Vitest unit tests |
-| `bash scripts/check.sh` | Run before merging: `lint`, `check`, `test:unit` in order; stops at the first failing step and names it. SSR OpenAPI adds a step after `lint` that fails when `src/lib/api/paths/openapi.d.ts` is out of date with `src/libs/api-specs/openapi.json` (fix: `pnpm openapi:generate`) |
+| `bun run dev` | Dev server on `0.0.0.0` |
+| `bun run build` | Production build |
+| `bun run check` | Type-check with `svelte-check` |
+| `bun run lint` | Prettier + ESLint |
+| `bun run format` | Auto-format |
+| `bun run test:unit` | Vitest unit tests |
+| `bash scripts/check.sh` | Run before merging: `lint`, `check`, `test:unit` in order; stops at the first failing step and names it. SSR OpenAPI adds a step after `lint` that fails when `src/lib/api/paths/openapi.d.ts` is out of date with `src/libs/api-specs/openapi.json` (fix: `bun run openapi:generate`) |

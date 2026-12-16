@@ -1,6 +1,6 @@
 # AGENTS.md — create-sveltekitten
 
-This is a CLI scaffolding tool (`pnpx create-sveltekitten`). It generates SvelteKit projects from templates and can patch existing projects via a codemod system. See `CONTRIBUTING.md` for the full narrative walkthrough of shipping a template fix.
+This is a CLI scaffolding tool (`bunx github:importstar/create-sveltekitten`). It generates SvelteKit projects from templates and can patch existing projects via a codemod system. See `CONTRIBUTING.md` for the full narrative walkthrough of shipping a template fix.
 
 ## Commands
 
@@ -38,7 +38,7 @@ templates/
   ssr-fullstack/    — overlay for ssrMode fullstack: Drizzle/SQLite, session auth, items service, package.json + lockfile
   ssr-openapi/      — overlay for ssrMode openapi (BFF): proxy, API client + spec, JWT cookies, package.json + lockfile
   spa/              — SPA template
-dist/               — compiled output (committed, enables pnpx github: usage)
+dist/               — compiled output (committed, enables bunx github: usage)
 vite.config.ts     — bundles src/ui/ into dist/ui.js
 scripts/make-codemod-fixture.mjs — writes codemod fixture inputs from git history
 test/               — vitest: CLI, codemod fixtures (test/fixtures/codemods/<to>/<variant>/)
