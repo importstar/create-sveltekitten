@@ -5,9 +5,15 @@ This is a CLI scaffolding tool (`bunx github:importstar/create-sveltekitten`). I
 ## Commands
 
 ```bash
-pnpm build    # src/ → dist/ (tsc), src/ui/ → dist/ui.js (Vite) — always run after editing src/
-pnpm dev      # build, then run the CLI (for local testing)
-pnpm test     # build, then vitest over test/ (runs the built dist/)
+bun install        # the repo uses bun (bun.lock); pnpm is only for scaffolded projects that choose it
+bun run build      # src/ → dist/ (tsc), src/ui/ → dist/ui.js (Vite) — always run after editing src/
+bun run dev        # build, then run the CLI (for local testing)
+bun run test       # build, then vitest over test/ (runs the built dist/ with Node)
+```
+
+Write `bun run <script>`, never `bun test`: that is bun's own test runner, not the `test` script. `dist/ui.js` embeds `node_modules` paths in comments, so rebuild it with bun and the committed `bun.lock`; another package manager changes the file and fails the CI `dist/` check.
+
+```bash
 ```
 
 Run the CLI locally:
@@ -88,7 +94,7 @@ You must always do all these steps — never skip any:
 1. **Edit** the file where it lives: `templates/ssr/` (shared by both SSR modes), `templates/ssr-fullstack/` or `templates/ssr-openapi/` (one mode), or `templates/spa/`. For a file in a mode overlay, the codemod sets `ssrMode` to target only that mode. A dependency change goes into each mode's `package.json`, and that mode's `pnpm-lock.yaml` is regenerated (scaffold the mode, `pnpm install && pnpm dedupe`, copy the lockfile back) so `pnpm install --frozen-lockfile` keeps working.
 2. **Add a codemod** — an entry in the `codemods` array in `src/codemods/index.ts`, **at the end**, so existing projects can receive the fix, plus its fixture test (see Testing)
 3. **Bump the version** in `package.json` (`npm version patch` / `minor` / `major`)
-4. `pnpm build && pnpm test && npm publish`
+4. `bun run build && bun run test && npm publish`
 
 ### Codemod entry shape
 
@@ -126,15 +132,15 @@ No version bump needed unless the change affects `patch` behavior.
 ## Testing
 
 ```bash
-pnpm test   # pnpm build && vitest run; CI runs the same after checking dist/
+bun run test   # bun run build && vitest run; CI runs the same after checking dist/
 ```
 
-Tests run the built `dist/`, the code users run (`test/ui.test.ts` imports the line editor and text width from `src/ui/`). `test/prompts.test.ts` answers the prompts through a pipe; after changing how something is drawn, also look at it in a real terminal. CI (`.github/workflows/ci.yml`) runs `pnpm build`, fails when `git diff --exit-code dist` shows a change (src edited without rebuilding and committing `dist/`), then `pnpm test`. A second job scaffolds every variant (SSR full-stack, SSR OpenAPI, SPA) with the CLI flags and runs `pnpm install --frozen-lockfile`, `bash scripts/check.sh` (the template's own lint, check and unit tests, plus OpenAPI drift in openapi mode) and `pnpm build` in it, so a template change that breaks `pnpm lint` or `pnpm check` on a fresh project fails CI. Locally, `bash scripts/check.sh` and `pnpm test:e2e` in a fresh scaffold of the mode you changed cover the template itself.
+Tests run the built `dist/`, the code users run (`test/ui.test.ts` imports the line editor and text width from `src/ui/`). `test/prompts.test.ts` answers the prompts through a pipe; after changing how something is drawn, also look at it in a real terminal. CI (`.github/workflows/ci.yml`) runs `bun run build`, fails when `git diff --exit-code dist` shows a change (src edited without rebuilding and committing `dist/`), then `bun run test`. A second job scaffolds every variant (SSR full-stack, SSR OpenAPI, SPA) with the CLI flags and runs `pnpm install --frozen-lockfile`, `bash scripts/check.sh` (the template's own lint, check and unit tests, plus OpenAPI drift in openapi mode) and `pnpm build` in it, so a template change that breaks `pnpm lint` or `pnpm check` on a fresh project fails CI. Locally, `bash scripts/check.sh` and `pnpm test:e2e` in a fresh scaffold of the mode you changed cover the template itself.
 
 **Fixture test for a new codemod** (required: the suite fails for any codemod from 0.3.0 on without a fixture):
 
-1. After the version bump, `pnpm build && node scripts/make-codemod-fixture.mjs <to>`. For every template/mode the codemod targets it writes `test/fixtures/codemods/<to>/<variant>/`: `input/` (the files the codemod touches as the `from` release scaffolds them, read from git history, plus `.sveltekitten.json`) and `reference/` (the same files from the `to` template). Never edit these by hand.
-2. `pnpm exec vitest run -u test/codemods.test.ts` writes `expected/`. Read every expected file: it is what `patch` writes into users' projects.
+1. After the version bump, `bun run build && node scripts/make-codemod-fixture.mjs <to>`. For every template/mode the codemod targets it writes `test/fixtures/codemods/<to>/<variant>/`: `input/` (the files the codemod touches as the `from` release scaffolds them, read from git history, plus `.sveltekitten.json`) and `reference/` (the same files from the `to` template). Never edit these by hand.
+2. `bunx vitest run -u test/codemods.test.ts` writes `expected/`. Read every expected file: it is what `patch` writes into users' projects.
 3. `test/codemod-template-parity.test.ts` checks `expected/` equals `reference/`. A difference is a bug in the codemod or the template, unless it is justified; list those in its `KNOWN_DIFFERENCES` with the reason.
 
 `test/helpers/codemods.ts` has `runCodemodFixture(version, dir)` (returns `Map<file, content>`) and `runCodemodFixtureWithWarnings` for other cases, e.g. an edited file that must produce a warning.
@@ -146,7 +152,7 @@ To try `patch` by hand, create a temp directory with a `.sveltekitten.json` and 
 - Add new commands by modifying `main()` — add a new branch in the `command` switch at the bottom of `index.ts`
 - Write codemods that assume file structure beyond what the template generates
 - Bump the version without adding a codemod when a template file changes
-- Edit `dist/` files by hand — always go through `src/` + `pnpm build`
+- Edit `dist/` files by hand — always go through `src/` + `bun run build`
 - Add codemods out of version order
 - Write transforms with side effects or I/O
 

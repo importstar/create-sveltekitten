@@ -12,9 +12,9 @@
 //   reference/  the same files as the template at `to` scaffolds them (from the commit with
 //               version `to`, or the working tree when package.json already has it)
 //   README.md   which commits these came from
-// `expected/` is written by vitest (`pnpm test -- -u`); review it before committing.
+// `expected/` is written by vitest (`bun run test -- -u`); review it before committing.
 //
-// Run `pnpm build` first: the codemod list is read from dist/.
+// Run `bun run build` first: the codemod list is read from dist/.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -238,7 +238,7 @@ if (args[0] === '--chain') {
 			? codemods.filter((c) => compareVersions(c.to, FIRST_TESTED) >= 0)
 			: args.map((to) => {
 					const codemod = codemods.find((c) => c.to === to);
-					if (!codemod) throw new Error(`No codemod with to === ${to} in dist/codemods (run pnpm build)`);
+					if (!codemod) throw new Error(`No codemod with to === ${to} in dist/codemods (run bun run build)`);
 					return codemod;
 				});
 	if (targets.length === 0) {
